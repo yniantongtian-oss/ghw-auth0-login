@@ -48,3 +48,27 @@ npm start
 - `app.js` — login, logout, redirect callback, profile, and ID token claims
 - `style.css` — layout and styling
 - `package.json` — `npm start` on port 3000
+
+## Test the four Auth0 examples locally
+
+`npm test` checks this page against a simulated SPA SDK. It tests subdirectory redirects, claim rendering and the missing-SDK error without a browser login. The deployed site still contains only the three static files.
+
+Clone the examples into sibling directories. Use Node 24 and Python 3.12. Each example has its own configuration and local fixtures. No shared tenant, live credentials or running server is needed for these checks.
+
+| Example | Question covered by its tests |
+| --- | --- |
+| This page | Does the user return to the right page, and which claims appear? |
+| [Context assistant](https://github.com/yniantongtian-oss/ghw-auth0-context-assistant) | How do settings persist across requests for one user? |
+| [FGA retrieval](https://github.com/yniantongtian-oss/ghw-auth0-fga-rag) | Which document chunks can enter a user's answer? |
+| [Veto agent](https://github.com/yniantongtian-oss/ghw-auth0-veto-agent) | Which actions require explicit approval? |
+
+Run the checks from the parent directory in a POSIX shell. Installation requires access to the package registries.
+
+```sh
+set -e
+(cd ghw-auth0-login && npm test)
+(cd ghw-auth0-context-assistant && npm ci --ignore-scripts && npm test)
+(cd ghw-auth0-fga-rag && python3 -m venv .venv && \
+  .venv/bin/python -m pip install -r requirements.txt && .venv/bin/python -m pytest -q)
+(cd ghw-auth0-veto-agent && npm ci --ignore-scripts && npm run typecheck && npm test)
+```
